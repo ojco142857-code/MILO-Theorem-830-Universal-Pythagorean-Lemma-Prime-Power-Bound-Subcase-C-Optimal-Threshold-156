@@ -1,0 +1,39 @@
+================================================================================
+VERIFICACION FINAL EN LEAN 4.36.0 + MATHLIB — TEOREMA #830 DE MILO
+================================================================================
+Teorema      : #830 del Indice Maestro de MILO (cierre_universal_mG_ge_9_Nstar_le_156)
+Namespace    : CuadradosMagicos3x3.Nivel3.Seccion8_48.N17mG1
+Fuente MILO  : FORMAL_N3/N17mG1_8_48.lean (Seccion 8.48, lineas 235-256)
+Carpeta      : 125_Teorema_830_Cierre_MG_Ge_9
+Fecha local  : 2026-12-28 (Honda, Tolima, Colombia)
+Toolchain    : leanprover/lean4:v4.36.0
+Ejecucion    : Serie estricta (LEAN_NUM_THREADS=1, -j 1, LEAN_ACTIVOS: 0)
+
+RESULTADOS DE COMPILACION
+-------------------------
+- Teorema830CierreMGGe9.lean           : EXIT_CODE_1 = 0 (0 warnings, 0 sorry)
+- Teorema830CierreMGGe9Verificado.lean : EXIT_CODE_2 = 0 (0 warnings, 0 sorry)
+- Uso de sorry / sorryAx               : 0
+- Uso de native_decide / ofReduceBool  : 0
+
+AXIOMAS REPORTADOS (#print axioms)
+----------------------------------
+- cierre_universal_mG_ge_9_Nstar_le_156      : [propext, Classical.choice, Quot.sound]
+- motor1_corolario_F_eq_p_pow_2k1_830        : [propext, Classical.choice, Quot.sound]
+- motor2_umbral_optimo_156_y_salto_F27_830   : [propext, Classical.choice, Quot.sound]
+- motor3_agudeza_cota_pitagorica_830         : [propext]
+- motor4_necesidad_hipotesis_830             : [propext, Classical.choice, Quot.sound]
+- teorema_830_maestro_cierre_mG_ge_9         : [propext, Classical.choice, Quot.sound]
+
+VERIFICACION INDEPENDIENTE EN SYMPY
+-----------------------------------
+- Cota maestra: 9 * 25^2 + 2 * 9 = 5643 > 5616 = 36 * 156 (margen +27).
+- Salto optimo: 9 * 25^2 + 2 * 9 = 5643 < 5652 = 36 * 157 (margen -9),
+  y 9 * (25^2 + 1)^2 = 3526884 < 3532500 = 36 * 157 * 25^2.
+- Extension |F| >= 27: 9 * 27^2 + 18 = 6579 > 6552 = 36 * 182.
+- Agudeza pitagorica en F = 25: 313^2 = 25^2 + 312^2, 2 * 313 = 626 = 25^2 + 1, gcd(313, 25) = 1.
+- Testigo necesidad coprimalidad: F = 25, z = 3, u_tilde = 100, g = 125, K_A = 125, L_A = 0,
+  m_G = 9, N_* = 25 (todas las ecuaciones y desigualdades satisfechas; gcd(125, 25) = 25).
+
+DICTAMEN FINAL: VERIFICADO Y CONFORME AL ESTANDAR MILO.
+================================================================================

@@ -1,0 +1,219 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcommand{\tablacaption}[1]{\par\medskip\noindent\textbf{#1}\par\smallskip}
+
+\title{\textbf{Demostración completa del Teorema \#830 de MILO (\texttt{cierre\_universal\_mG\_ge\_9\_Nstar\_le\_156})}\\[0.4em]
+\large Lema pitagórico en potencia prima impar, cota maestra del Subcaso C, optimalidad del umbral 156 y necesidad de hipótesis}
+\author{Guillermo Antonio Rojas Avilés\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{28 de diciembre de 2026 (Honda, Tolima)}
+
+\begin{document}
+\maketitle
+
+\section{Introducción y alcance del resultado}
+
+Este documento desarrolla de manera íntegra, rigurosa y autocontenida la demostración paso a paso del \textbf{Teorema \#830} del Índice Maestro de MILO (\path{cierre_universal_mG_ge_9_Nstar_le_156}), procedente de \path{FORMAL_N3/N17mG1_8_48.lean} (Sección~8.48, líneas~235--256), junto con sus cuatro motores estructurales y su Teorema Maestro verificados en Lean~4.36.0 + Mathlib y contrastados en aritmética exacta con SymPy.
+
+En el problema $9/9$ estrictamente positivo ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, nueve cuadrados distintos y primitivos con las ocho sumas mágicas iguales), los niveles $N_1$ ($\omega(E) = 1$) y $N_2$ ($\omega(E) = 2$) están cerrados en MILO. En el nivel $N_3$ ($\omega(E) = 3$), el Subcaso~C (Sección~8.48) reduce la existencia de configuraciones válidas al sistema diofántico acoplado
+\begin{equation}
+K_A^2 + L_A^2 = N_* F^2, \qquad
+9 K_A^2 + L_A^2 = m_G g^2, \qquad
+g^2 = z^2 F^2 + \tilde{u}^2, \label{eq:sys_demo830}
+\end{equation}
+donde $|F| = p^e$ es una potencia prima impar, $\gcd(|g|, |F|) = 1$, $z \neq 0$, $\tilde{u} \neq 0$ y $m_G > 0$.
+
+\medskip
+\noindent\textbf{Enunciado completo del Teorema \#830 y sus motores.}
+\begin{enumerate}
+\item \textbf{Teorema \#830 (\texttt{cierre\_universal\_mG\_ge\_9\_Nstar\_le\_156}):} Si $p$ es primo impar, $|F| = p^e \ge 25$, $\gcd(|g|, |F|) = 1$, $z \neq 0$, $\tilde{u} \neq 0$, $m_G \ge 9$, $N_* \le 156$ y se cumplen las tres ecuaciones~\eqref{eq:sys_demo830}, entonces se obtiene una contradicción.
+\item \textbf{Motor~1 (\texttt{motor1\_corolario\_F\_eq\_p\_pow\_2k1\_830}):} Mismo cierre incondicional especializado a $F = p^{2k_1}$ con $p \ge 5$ primo y $k_1 \ge 1$.
+\item \textbf{Motor~2 (\texttt{motor2\_umbral\_optimo\_156\_y\_salto\_F27\_830}):} Optimalidad aritmética exacta de $N_* \le 156$ para $(m_G, |F|) = (9, 25)$ (salto a $N_* = 157$) y extensión incondicional a $N_* \le 182$ para $|F| = p^e \ge 27$.
+\item \textbf{Motor~3 (\texttt{motor3\_agudeza\_cota\_pitagorica\_830}):} Agudeza universal de $F^2 + 1 \le 2|g|$ en todo impar $F = 2k + 1$ y testigo coprimo concreto $(F, z, \tilde{u}, g) = (25, 1, 312, 313)$.
+\item \textbf{Motor~4 (\texttt{motor4\_necesidad\_hipotesis\_830}):} Necesidad estricta de $\gcd(|g|, |F|) = 1$ (testigo $F = 25, z = 3, \tilde{u} = 100, g = 125, K_A = 125, L_A = 0, m_G = 9, N_* = 25$) y de $\tilde{u} \neq 0$ (testigo $F = 25, z = 1, \tilde{u} = 0, g = 25$).
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Delimitación honesta del alcance.}
+El Teorema~\#830 cierra incondicionalmente el $100\,\%$ de $m_G \ge 9$ para todo $N_* \le 156$ y toda potencia prima impar $|F| = p^e \ge 25$ (y hasta $N_* \le 182$ para $|F| \ge 27$). No cierra la región $1 \le m_G \le 8$ en $N_* \in [41, 156]$, ni el nivel $N_3$ global, ni el problema $9/9$ para centros con $\omega(E) \ge 4$.
+
+\section{Paso 1: Demostración del lema maestro pitagórico para potencia prima impar}
+
+\noindent\textbf{Proposición 1.1 (\texttt{cota\_pitagorica\_potencia\_prima}).}
+Sean $g, F, z, \tilde{u} \in \mathbb{Z}$ y $p, e \in \mathbb{N}$ con $p$ primo impar ($p \neq 2$), $|F| = p^e$, $\gcd(|g|, |F|) = 1$, $z \neq 0$, $\tilde{u} \neq 0$ y $g^2 = z^2 F^2 + \tilde{u}^2$. Entonces
+\[
+F^2 + 1 \le 2 |g|.
+\]
+
+\noindent\emph{Demostración paso a paso.}
+Definamos en $\mathbb{N}$ los valores absolutos $g_{\mathbb{N}} = |g|$, $F_{\mathbb{N}} = |F|$, $z_{\mathbb{N}} = |z|$ y $u_{\mathbb{N}} = |\tilde{u}|$. Como $|a|^2 = a^2$ en $\mathbb{Z}$, la hipótesis $g^2 = z^2 F^2 + \tilde{u}^2$ se proyecta fielmente a $\mathbb{N}$:
+\begin{equation}
+g_{\mathbb{N}}^2 = z_{\mathbb{N}}^2 F_{\mathbb{N}}^2 + u_{\mathbb{N}}^2. \label{eq:pit_nat}
+\end{equation}
+Dado que $z \neq 0$, $\tilde{u} \neq 0$ y $F_{\mathbb{N}} = p^e > 0$, se tienen $z_{\mathbb{N}} > 0$, $u_{\mathbb{N}} > 0$ y $z_{\mathbb{N}}^2 F_{\mathbb{N}}^2 > 0$, de donde $u_{\mathbb{N}} < g_{\mathbb{N}}$.
+
+Sea $d = \gcd(g_{\mathbb{N}}, u_{\mathbb{N}}) > 0$, y escribamos $g_{\mathbb{N}} = d g_0$ y $u_{\mathbb{N}} = d u_0$ con $\gcd(g_0, u_0) = 1$. Entonces $0 < u_0 < g_0$ y $g_0 \le g_{\mathbb{N}}$. Además, como $d \mid g_{\mathbb{N}}$ y $\gcd(g_{\mathbb{N}}, F_{\mathbb{N}}) = 1$, resulta $\gcd(d, F_{\mathbb{N}}) = 1$.
+
+Usando $(g_0 - u_0)(g_0 + u_0) + u_0^2 = g_0^2$ en $\mathbb{N}$ y sustituyendo en~\eqref{eq:pit_nat}:
+\[
+d^2 (g_0 - u_0)(g_0 + u_0) + u_{\mathbb{N}}^2 = d^2 g_0^2 = g_{\mathbb{N}}^2 = z_{\mathbb{N}}^2 F_{\mathbb{N}}^2 + u_{\mathbb{N}}^2.
+\]
+Cancelando $u_{\mathbb{N}}^2$ a ambos lados queda
+\[
+d^2 (g_0 - u_0)(g_0 + u_0) = z_{\mathbb{N}}^2 F_{\mathbb{N}}^2.
+\]
+Como $\gcd(F_{\mathbb{N}}, d) = 1$, también $\gcd(F_{\mathbb{N}}^2, d^2) = 1$; luego $F_{\mathbb{N}}^2 = p^{2e}$ divide a $(g_0 - u_0)(g_0 + u_0)$.
+
+Afirmamos que $p$ no puede dividir simultáneamente a $g_0 - u_0$ y a $g_0 + u_0$. En efecto, si $p \mid (g_0 - u_0)$ y $p \mid (g_0 + u_0)$, entonces $p$ divide a su suma $(g_0 - u_0) + (g_0 + u_0) = 2 g_0$ y a su diferencia $(g_0 + u_0) - (g_0 - u_0) = 2 u_0$. Al ser $p$ primo con $p \neq 2$, se tiene $p \nmid 2$, por lo que $p \mid g_0$ y $p \mid u_0$. Esto implica $p \mid \gcd(g_0, u_0) = 1$, imposible.
+
+Distinguimos por tanto dos casos excluyentes:
+\begin{itemize}
+\item \textbf{Caso 1 ($p \mid g_0 - u_0$):} Entonces $p \nmid g_0 + u_0$, luego $\gcd(p^{2e}, g_0 + u_0) = 1$. Por el lema de Euclides, $p^{2e} \mid (g_0 - u_0)$. Como $g_0 - u_0 > 0$, se sigue $p^{2e} \le g_0 - u_0 \le g_0 + u_0$.
+\item \textbf{Caso 2 ($p \nmid g_0 - u_0$):} Entonces $\gcd(p^{2e}, g_0 - u_0) = 1$, luego $p^{2e} \mid (g_0 + u_0)$. Como $g_0 + u_0 > 0$, resulta $p^{2e} \le g_0 + u_0$.
+\end{itemize}
+En ambos casos obtenemos $F_{\mathbb{N}}^2 = p^{2e} \le g_0 + u_0$. Como $u_0 \le g_0 - 1$ y $g_0 \le g_{\mathbb{N}}$, concluimos
+\[
+F_{\mathbb{N}}^2 + 1 \le g_0 + u_0 + 1 \le 2 g_0 \le 2 g_{\mathbb{N}}.
+\]
+Reescribiendo $F_{\mathbb{N}}^2 = F^2$ en $\mathbb{Z}$, queda demostrado $F^2 + 1 \le 2|g|$. $\square$
+
+\section{Paso 2: Cota maestra del Subcaso C y cierre del Teorema \#830}
+
+\noindent\textbf{Proposición 2.1 (\texttt{cota\_maestra\_subcaso\_C\_potencia\_prima}).}
+Bajo las hipótesis de la Proposición~1.1, si además $m_G > 0$, $K_A^2 + L_A^2 = N_* F^2$ y $9 K_A^2 + L_A^2 = m_G g^2$, entonces
+\[
+m_G (F^2 + 1)^2 \le 36 N_* F^2
+\qquad\text{y}\qquad
+m_G F^2 + 2 m_G < 36 N_*.
+\]
+
+\noindent\emph{Demostración.}
+De la Proposición~1.1 tenemos $0 < F^2 + 1 \le 2|g|$; elevando al cuadrado ambos miembros (no negativos) y usando $|g|^2 = g^2$, obtenemos
+\begin{equation}
+(F^2 + 1)^2 \le 4 g^2. \label{eq:sq_pit}
+\end{equation}
+Por otro lado, combinando las dos primeras ecuaciones de~\eqref{eq:sys_demo830}:
+\[
+9 N_* F^2 - m_G g^2 = 9(K_A^2 + L_A^2) - (9 K_A^2 + L_A^2) = 8 L_A^2 \ge 0,
+\]
+lo cual entrega la cota superior $m_G g^2 \le 9 N_* F^2$. Multiplicando~\eqref{eq:sq_pit} por $m_G > 0$ y encadenando:
+\[
+m_G (F^2 + 1)^2 \le 4 m_G g^2 \le 36 N_* F^2.
+\]
+Esta es la primera desigualdad. Para la segunda, expandimos el miembro izquierdo:
+\[
+m_G (F^2 + 1)^2 = (m_G F^2 + 2 m_G) F^2 + m_G.
+\]
+Como $m_G > 0$, se sigue la desigualdad estricta $(m_G F^2 + 2 m_G) F^2 < 36 N_* F^2$. Dado que $|F| = p^e > 0$ implica $F^2 > 0$, dividir por $F^2$ produce $m_G F^2 + 2 m_G < 36 N_*$. $\square$
+
+\medskip
+\noindent\textbf{Demostración del Teorema \#830 (\texttt{cierre\_universal\_mG\_ge\_9\_Nstar\_le\_156}).}
+Supongamos por contradicción que existen enteros que satisfacen~\eqref{eq:sys_demo830} junto con $m_G \ge 9$, $N_* \le 156$ y $|F| = p^e \ge 25$. Como $m_G \ge 9 > 0$, la Proposición~2.1 asegura
+\[
+m_G F^2 + 2 m_G < 36 N_*.
+\]
+Sin embargo, de $|F| \ge 25$ se deduce $F^2 \ge 625$, y combinando con $m_G \ge 9$ y $N_* \le 156$:
+\[
+m_G F^2 + 2 m_G \ge 9 \cdot 625 + 2 \cdot 9 = 5\,643 > 5\,616 = 36 \cdot 156 \ge 36 N_*,
+\]
+contradicción. Por tanto no existe ninguna solución. $\square$
+
+\section{Paso 3: Corolario de Nivel 3 (Motor 1) y optimalidad del umbral 156 (Motor 2)}
+
+\noindent\textbf{Motor 1 (Especialización a $F = p^{2k_1}$).}
+En la reducción del Nivel~3, el parámetro $F$ toma la forma $F = p^{2k_1}$ con $p \ge 5$ primo y $k_1 \ge 1$. Claramente $p \neq 2$ y por monotonía de potencias:
+\[
+25 = 5^2 \le p^2 \le p^{2k_1} = |F|.
+\]
+Aplicando directamente el Teorema~\#830 con $e = 2 k_1$, queda cerrado el $100\,\%$ de $m_G \ge 9$ para todo $N_* \le 156$ en toda la familia $F = p^{2k_1}$ ($p \ge 5$, $k_1 \ge 1$).
+
+\medskip
+\noindent\textbf{Motor 2 (Optimalidad de $156$ y salto a $N_* \le 182$ para $|F| \ge 27$).}
+Para verificar que el umbral $156$ es estrictamente óptimo bajo la cota maestra cuando $(m_G, |F|) = (9, 25)$, evaluamos ambos lados en $N_* = 156$ y $N_* = 157$:
+\begin{align*}
+N_* = 156 &: \quad 9 \cdot 25^2 + 18 = 5\,643 > 5\,616 = 36 \cdot 156 \quad (\text{margen } +27), \\
+N_* = 157 &: \quad 9 \cdot 25^2 + 18 = 5\,643 < 5\,652 = 36 \cdot 157 \quad (\text{margen } -9).
+\end{align*}
+Incluso con la forma no simplificada $m_G(F^2 + 1)^2 \le 36 N_* F^2$, en $N_* = 157$ se tiene $9 \cdot 626^2 = 3\,526\,884 < 3\,532\,500 = 36 \cdot 157 \cdot 625$. En cambio, al pasar a la siguiente potencia prima impar $|F| = p^e \ge 27$ ($F^2 \ge 729$), la cota maestra da
+\[
+m_G F^2 + 2 m_G \ge 9 \cdot 729 + 18 = 6\,579 > 6\,552 = 36 \cdot 182 \ge 36 N_*,
+\]
+extendiendo el cierre universal incondicionalmente a todo $N_* \le 182$ (siendo $182$ óptimo para $|F| = 27$, pues $36 \cdot 183 = 6\,588 > 6\,579$).
+
+\section{Paso 4: Agudeza de la cota pitagórica (Motor 3) y necesidad de hipótesis (Motor 4)}
+
+\noindent\textbf{Motor 3 (Agudeza universal de $F^2 + 1 \le 2|g|$).}
+Para todo entero $k \in \mathbb{Z}$, definamos $F = 2k + 1$, $\tilde{u} = 2k(k + 1)$ y $g = 2k(k + 1) + 1$. Un cálculo polinomial directo confirma:
+\begin{align*}
+1^2 F^2 + \tilde{u}^2 &= (2k + 1)^2 + 4 k^2 (k + 1)^2 = (4k^2 + 4k + 1) + (4k^4 + 8k^3 + 4k^2) \\
+&= 4k^4 + 8k^3 + 8k^2 + 4k + 1 = \bigl(2k(k + 1) + 1\bigr)^2 = g^2, \\
+2g &= 4k^2 + 4k + 2 = (2k + 1)^2 + 1 = F^2 + 1.
+\end{align*}
+En particular, para $k = 12$ ($F = 25 = 5^2$), se obtiene el testigo coprimo $313^2 = 1^2 \cdot 25^2 + 312^2$ con $25^2 + 1 = 626 = 2 \cdot 313$ y $\gcd(313, 25) = 1$. Esto demuestra que la cota pitagórica $F^2 + 1 \le 2|g|$ es estrictamente óptima.
+
+\medskip
+\noindent\textbf{Motor 4 (Necesidad estricta de $\gcd(|g|, |F|) = 1$ y $\tilde{u} \neq 0$).}
+Construimos dos testigos aritméticos exactos:
+\begin{center}
+\tablacaption{Tabla 1: Testigos exactos de necesidad de hipótesis en el Teorema \#830 (verificados en SymPy y Lean~4).}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{3.4cm} p{6.4cm} p{5.1cm}}
+\hline
+Hipótesis suprimida & Testigo entero exacto & Comprobación \\
+\hline
+$\gcd(|g|, |F|) = 1$ & $p = 5, e = 2, F = 25, z = 3, \tilde{u} = 100$, $g = 125, K_A = 125, L_A = 0, m_G = 9, N_* = 25$ & $125^2 + 0^2 = 25 \cdot 25^2$; $9 \cdot 125^2 = 9 \cdot 125^2$; $125^2 = 3^2 \cdot 25^2 + 100^2$; $\gcd(125, 25) = 25$. \\
+$\tilde{u} \neq 0$ & $F = 25, z = 1, \tilde{u} = 0, g = 25$ & $25^2 = 1^2 \cdot 25^2 + 0^2$, pero $2 \cdot 25 = 50 < 626 = 25^2 + 1$. \\
+\hline
+\end{tabular}
+\end{center}
+
+Adicionalmente, el control exhaustivo en SymPy (\path{PRUEBAS/verificar_N17mG1_8_48.py}) verificó $0$ violaciones de $F^2 + 1 \le 2|g|$ sobre todos los triples pitagóricos coprimos con $|F| = p^e \le 100$ ($p \in \{3, 5, 7, 11, 13, 17, 19\}$, $e \in \{1, 2\}$, $1 \le z \le 19$).
+
+\section{Paso 5: Correspondencia formal en Lean 4.36.0 y alcance honesto}
+
+El paquete autocontenido compila en serie (\texttt{LEAN\_NUM\_THREADS=1}, \texttt{-j 1}, \texttt{LEAN\_ACTIVOS: 0}) bajo \texttt{leanprover/lean4:v4.36.0} con \texttt{EXIT\_CODE\_1 = 0} y \texttt{EXIT\_CODE\_2 = 0}, cero advertencias, cero \texttt{sorry}, cero \texttt{sorryAx}, sin \texttt{native\_decide} y exclusivamente axiomas estándar:
+\begin{itemize}
+\item \path{Teorema830CierreMGGe9.lean}: extracto puro del Teorema~\#830 y sus dos lemas pitagóricos directos.
+\item \path{Teorema830CierreMGGe9Verificado.lean}: cuatro motores independientes y Teorema Maestro.
+\end{itemize}
+
+\begin{center}
+\tablacaption{Tabla 2: Declaraciones certificadas con \texttt{\#print axioms} en Lean~4.36.0 + Mathlib.}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{p{6.2cm} p{4.6cm} p{4.3cm}}
+\hline
+Declaración & Rol en la demostración & Axiomas reportados \\
+\hline
+\path{cierre_universal_mG_ge_9_Nstar_le_156} & Teorema \#830 (Pasos~1--2) & \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} \\
+\path{motor1_corolario_F_eq_p_pow_2k1_830} & Paso~3 ($F = p^{2k_1}$) & \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} \\
+\path{motor2_umbral_optimo_156_y_salto_F27_830} & Paso~3 ($156/157$ y $|F| \ge 27$) & \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} \\
+\path{motor3_agudeza_cota_pitagorica_830} & Paso~4 (agudeza $F^2 + 1 = 2g$) & \texttt{propext} \\
+\path{motor4_necesidad_hipotesis_830} & Paso~4 (necesidad hipótesis) & \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} \\
+\path{teorema_830_maestro_cierre_mG_ge_9} & Conjunción maestra & \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} \\
+\hline
+\end{tabular}
+\end{center}
+
+\noindent\textbf{Cierre de alcance.}
+Queda formalmente certificado el cierre universal del $100\,\%$ de $m_G \ge 9$ para todo $N_* \le 156$ bajo $|F| = p^e \ge 25$ (y hasta $N_* \le 182$ bajo $|F| \ge 27$), junto con la agudeza exacta de la cota pitagórica y la necesidad de hipótesis. El cierre global de $N_3$ y la resolución de $9/9$ con $\omega(E) \ge 4$ siguen abiertos en el proyecto MILO.
+
+\end{document}

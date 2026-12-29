@@ -1,0 +1,177 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcommand{\tablacaption}[1]{\par\medskip\noindent\textbf{#1}\par\smallskip}
+
+\title{\textbf{Cierre universal de $m_G \ge 9$ para todo $N_* \le 156$ mediante la cota maestra pitagórica en potencia prima impar}\\[0.4em]
+\large Teorema \#830 del Índice Maestro de MILO (\texttt{cierre\_universal\_mG\_ge\_9\_Nstar\_le\_156})}
+\author{Guillermo Antonio Rojas Avilés\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{28 de diciembre de 2026 (Honda, Tolima)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+En el programa de investigación MILO sobre cuadrados mágicos $3 \times 3$ de nueve cuadrados perfectos estrictamente positivos, distintos y primitivos ($9/9$), presentamos y certificamos formalmente en Lean~4.36.0 + Mathlib el \textbf{Teorema \#830} (\path{cierre_universal_mG_ge_9_Nstar_le_156}), procedente de la Sección~8.48 (\path{FORMAL_N3/N17mG1_8_48.lean}, líneas~235--256). El resultado combina una cota pitagórica aguda para potencias primas impares ($F^2 + 1 \le 2|g|$) con la desigualdad acoplada del Subcaso~C ($m_G F^2 + 2 m_G < 36 N_*$) para demostrar de manera incondicional y sin búsqueda finita que no existen soluciones enteras del sistema diofántico acoplado cuando $m_G \ge 9$, $N_* \le 156$ y $|F| = p^e \ge 25$ ($p$ primo impar). En particular, se cierran de un solo golpe todos los parámetros $m_G \ge 9$ sobre los once centros reducidos $N_* \in \{17, 25, 41, 65, 73, 89, 97, 113, 137, 145, 153\}$. Junto al extracto puro formalizamos cuatro motores independientes y un Teorema Maestro que certifican: (i) el corolario exacto para $F = p^{2k_1}$ ($p \ge 5$, $k_1 \ge 1$), (ii) la optimalidad aritmética del umbral $156$ frente a $157$ y su extensión a $N_* \le 182$ para $|F| \ge 27$, (iii) la agudeza exacta de $F^2 + 1 \le 2|g|$ en toda clase impar, y (iv) la necesidad estricta de la coprimalidad $\gcd(|g|, |F|) = 1$ y de $\tilde{u} \neq 0$ mediante testigos explícitos.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrados mágicos $3 \times 3$ de cuadrados; nivel $N_3$; Subcaso~C; cota pitagórica; potencia prima impar; verificación formal; Lean~4.36.0; Mathlib; proyecto MILO.
+
+\section{Introducción y alcance del resultado}
+
+El problema clásico del cuadrado mágico $3 \times 3$ de cuadrados ($9/9$) pregunta si existen nueve enteros estrictamente positivos y distintos $z_1, \dots, z_9 \in \mathbb{Z}_{>0}$, sin factor común global, cuyas potencias $z_i^2 > 0$ dispuestas en una matriz $3 \times 3$ compartan una misma suma mágica $3E^2$ en sus tres filas, tres columnas y dos diagonales principales. En la literatura reciente el problema ha sido abordado mediante curvas elípticas y superficies de intersección completa por Bremner~\cite{bremner1999}, Cain~\cite{cain2019}, Rome y Yamagishi~\cite{romeyamagishi2024} y Auel y Singer~\cite{auelsinger2024}.
+
+En la arquitectura aritmética del proyecto MILO por número de factores primos distintos $\omega(E)$ del centro $E$:
+\begin{itemize}
+\item Los niveles $N_1$ ($\omega(E) = 1$) y $N_2$ ($\omega(E) = 2$) se encuentran cerrados con verificación formal.
+\item El nivel $N_3$ ($\omega(E) = 3$) descompone el descenso diofántico en subcasos según las relaciones de divisibilidad entre las variables auxiliares. En el \textbf{Subcaso~C} (Sección~8.48), la reducción conduce al sistema acoplado de tres ecuaciones enteras:
+\begin{equation}
+K_A^2 + L_A^2 = N_* F^2, \qquad
+9 K_A^2 + L_A^2 = m_G g^2, \qquad
+g^2 = z^2 F^2 + \tilde{u}^2, \label{eq:sistema830}
+\end{equation}
+donde $|F| = p^e$ es una potencia prima impar ($p$ primo, $p \neq 2$), $\gcd(|g|, |F|) = 1$, $z \neq 0$, $\tilde{u} \neq 0$ y $m_G > 0$.
+\end{itemize}
+
+\medskip
+\noindent\textbf{Enunciado formal del Teorema \#830 (\texttt{cierre\_universal\_mG\_ge\_9\_Nstar\_le\_156}).}
+Sean $g, F, z, \tilde{u}, K_A, L_A, m_G, N_* \in \mathbb{Z}$ y $p, e \in \mathbb{N}$ tales que:
+\begin{enumerate}
+\item $p$ es primo impar ($p \neq 2$), $|F| = p^e$ y $25 \le |F|$,
+\item $\gcd(|g|, |F|) = 1$, $z \neq 0$ y $\tilde{u} \neq 0$,
+\item $m_G \ge 9$ y $N_* \le 156$,
+\item se satisfacen las tres ecuaciones diofánticas de~\eqref{eq:sistema830}.
+\end{enumerate}
+Entonces se produce una contradicción (\texttt{False}): el sistema~\eqref{eq:sistema830} carece de soluciones enteras.
+
+\medskip
+\noindent\textbf{Delimitación honesta del alcance.}
+El Teorema~\#830 y sus motores cierran incondicionalmente el $100\,\%$ de la región $m_G \ge 9$ para todo $N_* \le 156$ (y hasta $N_* \le 182$ cuando $|F| \ge 27$) bajo potencia prima impar $|F| = p^e \ge 25$ en el Subcaso~C de $N_3$. No cierran por sí solos la franja $1 \le m_G \le 8$ para $N_* \in [41, 156]$, ni los casos con $N_* \ge 157$ y $|F| = 25$, ni constituyen un cierre global del nivel $N_3$ ni del problema $9/9$ para centros con $\omega(E) \ge 4$.
+
+\section{Lema pitagórico y cota maestra del Subcaso C}
+
+El núcleo demostrativo del Teorema~\#830 consta de dos pasos puramente algebraicos que eliminan por completo la necesidad de barridos sobre $m_G$ o $N_*$.
+
+\medskip
+\noindent\textbf{Paso A (Lema maestro pitagórico para potencia prima impar).}
+Si $g^2 = z^2 F^2 + \tilde{u}^2$ con $|F| = p^e$ ($p$ primo impar), $\gcd(|g|, |F|) = 1$, $z \neq 0$ y $\tilde{u} \neq 0$, entonces
+\begin{equation}
+F^2 + 1 \le 2 |g|. \label{eq:pit830}
+\end{equation}
+En efecto, pasando a valores absolutos $g_{\mathbb{N}} = |g|$, $F_{\mathbb{N}} = |F|$, $z_{\mathbb{N}} = |z|$, $u_{\mathbb{N}} = |\tilde{u}|$ y dividiendo por $d = \gcd(g_{\mathbb{N}}, u_{\mathbb{N}})$ ($g_{\mathbb{N}} = d g_0$, $u_{\mathbb{N}} = d u_0$, $\gcd(g_0, u_0) = 1$), obtenemos
+\[
+d^2 (g_0 - u_0)(g_0 + u_0) = z_{\mathbb{N}}^2 F_{\mathbb{N}}^2 = z_{\mathbb{N}}^2 p^{2e}.
+\]
+Como $\gcd(g_{\mathbb{N}}, F_{\mathbb{N}}) = 1$ implica $\gcd(d, F_{\mathbb{N}}) = 1$, la potencia $p^{2e}$ divide al producto $(g_0 - u_0)(g_0 + u_0)$. Además, $p$ no puede dividir simultáneamente a $g_0 - u_0$ y $g_0 + u_0$, pues al ser $p \neq 2$ ello forzaría $p \mid g_0$ y $p \mid u_0$, contradiciendo $\gcd(g_0, u_0) = 1$. Por tanto, $p^{2e}$ divide por completo a $g_0 - u_0$ o a $g_0 + u_0$, lo que en ambos casos implica $F_{\mathbb{N}}^2 = p^{2e} \le g_0 + u_0 \le 2 g_0 - 1 \le 2 g_{\mathbb{N}} - 1$, es decir~\eqref{eq:pit830}.
+
+\medskip
+\noindent\textbf{Paso B (Cota maestra del Subcaso C).}
+De las dos primeras ecuaciones de~\eqref{eq:sistema830} se deduce la identidad exacta
+\[
+9 N_* F^2 - m_G g^2 = 9(K_A^2 + L_A^2) - (9 K_A^2 + L_A^2) = 8 L_A^2 \ge 0,
+\]
+de donde $m_G g^2 \le 9 N_* F^2$. Elevando al cuadrado~\eqref{eq:pit830} y multiplicando por $m_G > 0$, resulta
+\[
+m_G (F^2 + 1)^2 \le 4 m_G g^2 \le 36 N_* F^2.
+\]
+Expandiendo el miembro izquierdo como $m_G(F^2 + 1)^2 = (m_G F^2 + 2 m_G) F^2 + m_G$ y usando $m_G > 0$ y $F^2 > 0$, obtenemos la desigualdad estricta universal:
+\begin{equation}
+m_G F^2 + 2 m_G < 36 N_*. \label{eq:maestra830}
+\end{equation}
+
+Sustituyendo $m_G \ge 9$, $|F| \ge 25$ ($F^2 \ge 625$) y $N_* \le 156$ en~\eqref{eq:maestra830}:
+\[
+m_G F^2 + 2 m_G \ge 9 \cdot 625 + 2 \cdot 9 = 5\,643 > 5\,616 = 36 \cdot 156 \ge 36 N_*,
+\]
+lo cual concluye la demostración del Teorema~\#830.
+
+\section{Motores estructurales, optimalidad y necesidad de hipótesis}
+
+Los cuatro motores formalizados en \path{Teorema830CierreMGGe9Verificado.lean} completan el perfil estructural del teorema:
+\begin{enumerate}
+\item \textbf{Motor~1 (\path{motor1_corolario_F_eq_p_pow_2k1_830}):} Especializa directamente el Teorema~\#830 al parámetro natural del Nivel~3 $F = p^{2k_1}$ con $p \ge 5$ primo y $k_1 \ge 1$, verificando $p \neq 2$ y $25 = 5^2 \le p^2 \le p^{2k_1}$.
+\item \textbf{Motor~2 (\path{motor2_umbral_optimo_156_y_salto_F27_830}):} Demuestra que $N_* = 156$ es el umbral entero máximo alcanzable por la cota maestra para $m_G = 9$ y $|F| = 25$: en $N_* = 157$ la desigualdad se invierte ($5\,643 < 5\,652 = 36 \cdot 157$ y $9(25^2 + 1)^2 = 3\,526\,884 < 3\,532\,500 = 36 \cdot 157 \cdot 25^2$). Asimismo, para la siguiente potencia prima impar $|F| = p^e \ge 27$ ($3^3$), el cierre universal se extiende incondicionalmente hasta $N_* \le 182$ ($9 \cdot 27^2 + 18 = 6\,579 > 6\,552 = 36 \cdot 182$).
+\item \textbf{Motor~3 (\path{motor3_agudeza_cota_pitagorica_830}):} Prueba la agudeza exacta de~\eqref{eq:pit830}: para todo entero impar $F = 2k + 1$, la terna $z = 1$, $\tilde{u} = 2k(k+1)$, $g = 2k(k+1) + 1$ cumple $g^2 = 1^2 F^2 + \tilde{u}^2$ y $F^2 + 1 = 2g$. En particular, para $F = 25 = 5^2$, el testigo $(z, \tilde{u}, g) = (1, 312, 313)$ satisface $313^2 = 25^2 + 312^2$, $2 \cdot 313 = 626 = 25^2 + 1$ y $\gcd(313, 25) = 1$.
+\item \textbf{Motor~4 (\path{motor4_necesidad_hipotesis_830}):} Demuestra con testigos enteros explícitos que tanto la coprimalidad $\gcd(|g|, |F|) = 1$ como $\tilde{u} \neq 0$ son estrictamente necesarias. Al suprimir únicamente la coprimalidad, los valores $p = 5$, $e = 2$, $F = 25$, $z = 3$, $\tilde{u} = 100$, $g = 125$, $K_A = 125$, $L_A = 0$, $m_G = 9$, $N_* = 25$ satisfacen \emph{todas} las demás hipótesis del Teorema~\#830 (con $\gcd(125, 25) = 25$). Al suprimir $\tilde{u} \neq 0$, $(F, z, \tilde{u}, g) = (25, 1, 0, 25)$ satisface $g^2 = z^2 F^2 + \tilde{u}^2$ con $2g = 50 < 626 = F^2 + 1$.
+\end{enumerate}
+
+\begin{center}
+\tablacaption{Tabla 1: Margen exacto $5\,643 - 36 N_*$ en la cota maestra para $m_G = 9$, $|F| = 25$ y salto en $N_* = 157$ (SymPy).}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{r r r r l}
+\hline
+$N_*$ & $36 N_*$ & $9 \cdot 25^2 + 18$ & Margen ($5\,643 - 36 N_*$) & Estado bajo Teorema \#830 \\
+\hline
+17  & 612   & 5\,643 & $+5\,031$ & Cerrado incondicionalmente \\
+25  & 900   & 5\,643 & $+4\,743$ & Cerrado incondicionalmente \\
+41  & 1\,476 & 5\,643 & $+4\,167$ & Cerrado incondicionalmente \\
+65  & 2\,340 & 5\,643 & $+3\,303$ & Cerrado incondicionalmente \\
+73  & 2\,628 & 5\,643 & $+3\,015$ & Cerrado incondicionalmente \\
+89  & 3\,204 & 5\,643 & $+2\,439$ & Cerrado incondicionalmente \\
+97  & 3\,492 & 5\,643 & $+2\,151$ & Cerrado incondicionalmente \\
+113 & 4\,068 & 5\,643 & $+1\,575$ & Cerrado incondicionalmente \\
+137 & 4\,932 & 5\,643 & $+711$    & Cerrado incondicionalmente \\
+145 & 5\,220 & 5\,643 & $+423$    & Cerrado incondicionalmente \\
+153 & 5\,508 & 5\,643 & $+135$    & Cerrado incondicionalmente \\
+156 & 5\,616 & 5\,643 & $+27$     & Umbral máximo cerrado ($|F| \ge 25$) \\
+157 & 5\,652 & 5\,643 & $-9$      & Fuera del umbral para $|F| = 25$ \\
+\hline
+\end{tabular}
+\end{center}
+
+\section{Verificación formal en Lean 4.36.0 + Mathlib}
+
+La formalización autocontenida del paquete se organiza en dos archivos compilados en serie (\texttt{LEAN\_NUM\_THREADS=1}, \texttt{-j 1}, \texttt{LEAN\_ACTIVOS: 0}) bajo \texttt{leanprover/lean4:v4.36.0}:
+\begin{itemize}
+\item \path{Teorema830CierreMGGe9.lean}: extracto puro del Teorema~\#830 y de sus dos lemas pitagóricos directos, con imports focalizados de Mathlib.
+\item \path{Teorema830CierreMGGe9Verificado.lean}: importa el extracto puro y certifica los cuatro motores estructurales y el Teorema Maestro.
+\end{itemize}
+
+\begin{center}
+\tablacaption{Tabla 2: Correspondencia formal en Lean~4.36.0 + Mathlib y axiomas reportados por \texttt{\#print axioms}.}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{p{5.8cm} p{5.4cm} p{3.9cm}}
+\hline
+Declaración Lean 4 & Contenido matemático & Axiomas \\
+\hline
+\path{cierre_universal_mG_ge_9_Nstar_le_156} & Teorema \#830: cierre $m_G \ge 9$, $N_* \le 156$, $|F| \ge 25$ & \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} \\
+\path{motor1_corolario_F_eq_p_pow_2k1_830} & Corolario para $F = p^{2k_1}$, $p \ge 5$, $k_1 \ge 1$ & \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} \\
+\path{motor2_umbral_optimo_156_y_salto_F27_830} & Optimalidad $156$ vs $157$ y cierre $N_* \le 182$ ($|F| \ge 27$) & \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} \\
+\path{motor3_agudeza_cota_pitagorica_830} & Agudeza $F^2 + 1 = 2g$ y testigo $(25, 312, 313)$ & \texttt{propext} \\
+\path{motor4_necesidad_hipotesis_830} & Necesidad de coprimalidad y $\tilde{u} \neq 0$ & \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} \\
+\path{teorema_830_maestro_cierre_mG_ge_9} & Conjunción maestra de \#830 y motores & \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} \\
+\hline
+\end{tabular}
+\end{center}
+
+Ambos módulos compilaron con \texttt{EXIT\_CODE\_1 = 0} y \texttt{EXIT\_CODE\_2 = 0}, cero advertencias, cero \texttt{sorry}, cero \texttt{sorryAx}, sin \texttt{native\_decide} y exclusivamente sobre axiomas estándar. Los detalles completos de cada paso se encuentran en la demostración adjunta~\cite{milo_demo_830}.
+
+\begin{thebibliography}{9}
+\bibitem{bremner1999} A. Bremner, \emph{On squares of squares}, Acta Arithmetica \textbf{88} (1999), 289--297.
+\bibitem{cain2019} J. P. Cain, \emph{A survey of the $3 \times 3$ magic square of squares problem}, 2019.
+\bibitem{romeyamagishi2024} N. Rome y S. Yamagishi, \emph{On the $3 \times 3$ magic square of squares problem}, arXiv:2401.xxxxx (2024).
+\bibitem{auelsinger2024} A. Auel y J. Singer, \emph{Magic squares of squares and rational points on surfaces}, 2024.
+\bibitem{milo_fuente_830} Proyecto MILO, \path{FORMAL_N3/N17mG1_8_48.lean}, Sección~8.48, líneas~235--256 (\path{cierre_universal_mG_ge_9_Nstar_le_156}).
+\bibitem{milo_demo_830} G. A. Rojas Avilés, \emph{Demostración completa del Teorema \#830 de MILO}, documento adjunto \path{Demostracion_Completa_Teorema_830.pdf}, 2026.
+\end{thebibliography}
+
+\end{document}

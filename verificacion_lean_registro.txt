@@ -1,0 +1,24 @@
+﻿FECHA_LOCAL_HONDA: 2026-12-28 18:30:14
+TOOLCHAIN: leanprover/lean4:v4.36.0
+LEAN_ACTIVOS: 0
+EXIT_CODE_1: 0
+'CuadradosMagicos3x3.Nivel3.Seccion8_48.N17mG1.cierre_universal_mG_ge_9_Nstar_le_156' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+EXIT_CODE_2: 0
+'CuadradosMagicos3x3.Nivel3.Seccion8_48.N17mG1.cierre_universal_mG_ge_9_Nstar_le_156' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CuadradosMagicos3x3.Nivel3.Seccion8_48.N17mG1.motor1_corolario_F_eq_p_pow_2k1_830' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CuadradosMagicos3x3.Nivel3.Seccion8_48.N17mG1.motor2_umbral_optimo_156_y_salto_F27_830' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CuadradosMagicos3x3.Nivel3.Seccion8_48.N17mG1.motor3_agudeza_cota_pitagorica_830' depends on axioms: [propext]
+'CuadradosMagicos3x3.Nivel3.Seccion8_48.N17mG1.motor4_necesidad_hipotesis_830' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CuadradosMagicos3x3.Nivel3.Seccion8_48.N17mG1.teorema_830_maestro_cierre_mG_ge_9' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
